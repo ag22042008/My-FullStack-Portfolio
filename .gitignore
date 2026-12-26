@@ -1,0 +1,27 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Python virtual environments & cache
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+
+# Next.js / build outputs
+.next/
+**/.next/
+out/
+build/
+dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

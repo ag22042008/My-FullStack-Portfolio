@@ -123,6 +123,22 @@ async def _fetch_single_repo_readme_with_status(
                 response = await client.get(location, headers=headers)
 
         status = response.status_code
+        if status in (403, 429):
+            # Fallback to raw.githubusercontent.com when api.github.com is rate-limited on shared cloud IPs
+            for branch in ("main", "master"):
+                raw_url = f"https://raw.githubusercontent.com/{GITHUB_OWNER}/{repo}/{branch}/README.md"
+                raw_res = await client.get(
+                    raw_url,
+                    headers={"User-Agent": "aditya-gupta-portfolio-rag"},
+                )
+                if raw_res.status_code == 200 and raw_res.text.strip():
+                    sanitized = sanitize_readme_markdown(raw_res.text)
+                    if sanitized:
+                        return RepoFetchDiagnostic(
+                            repo=repo,
+                            status_code=raw_res.status_code,
+                            document=ReadmeDocument(repo=repo, markdown=sanitized),
+                        )
         if status != 200:
             return RepoFetchDiagnostic(repo=repo, status_code=status, document=None)
 

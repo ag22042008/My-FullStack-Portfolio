@@ -138,6 +138,96 @@ def test_github_fetches_only_allowlisted_readmes_at_startup_never_on_chat_messag
     )
 
 
+def test_ipl_second_innings_accuracy_question_prefixes_and_retrieves_named_project_first(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    import logging
+
+    (tmp_path / "projects.md").write_text(
+        "# Aditya Gupta's projects\n## Other projects\n"
+        "IPL win predictor: live second-innings win probability.\n",
+        encoding="utf-8",
+    )
+
+    ipl_readme = (
+        "# IPL Win Predictor\n"
+        "Predicts win probability of an IPL match during the second innings.\n\n"
+        "## Model Performance\n"
+        "- Algorithm: Logistic Regression\n"
+        "- Accuracy: ~84%\n"
+        "- Dataset: IPL 2008-2019\n"
+    )
+    other_readme = "# Other App\nGeneric notes unrelated to cricket.\n"
+
+    async def fake_github_get(
+        self: httpx.AsyncClient,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
+        if "/second-innings-match-win-predictor/readme" in url:
+            return httpx.Response(
+                200,
+                headers={"content-type": "application/vnd.github+json"},
+                json={"content": _b64(ipl_readme), "encoding": "base64"},
+            )
+        return httpx.Response(
+            200,
+            headers={"content-type": "application/vnd.github+json"},
+            json={"content": _b64(other_readme), "encoding": "base64"},
+        )
+
+    async def fake_embed_texts(
+        texts: list[str], *, gemini_api_key: str, embed_model: str
+    ) -> list[list[float]]:
+        # Deliberately give all chunks identical vectors so vector rank alone wouldn't prioritize IPL
+        return [[0.5, 0.5, 0.5, 0.5] for _ in texts]
+
+    async def fake_embed_query(
+        query: str, *, gemini_api_key: str, embed_model: str
+    ) -> list[float]:
+        return [0.5, 0.5, 0.5, 0.5]
+
+    captured_context: list[str] = []
+
+    async def fake_groq(
+        *,
+        question: str,
+        context_blocks: list[str],
+        groq_api_key: str,
+        groq_model: str,
+    ) -> str:
+        captured_context.extend(context_blocks)
+        assert context_blocks[0].startswith(
+            "[Project: IPL Second Innings Win Predictor (ag22042008/second-innings-match-win-predictor)"
+        )
+        assert "Accuracy: ~84%" in context_blocks[0]
+        return "The IPL second-innings win predictor achieves an accuracy of about 84%."
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", fake_github_get)
+    monkeypatch.setattr(rag_module, "embed_texts_with_gemini", fake_embed_texts)
+    monkeypatch.setattr(rag_module, "embed_query_with_gemini", fake_embed_query)
+    monkeypatch.setattr(rag_module, "generate_answer_with_groq", fake_groq)
+
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"):
+        with TestClient(create_app(knowledge_dir=tmp_path)) as client:
+            res = client.post(
+                "/api/chat",
+                json={"message": "What is the accuracy of the IPL second innings project?"},
+            )
+
+    assert res.status_code == 200
+    assert "84%" in res.json()["answer"]
+
+    log_text = "\n".join(caplog.messages)
+    assert "repo=ag22042008/second-innings-match-win-predictor status=200 chunks_indexed=" in log_text
+    assert "Chat retrieved" in log_text
+    assert "github:ag22042008/second-innings-match-win-predictor" in log_text
+    assert "mock-github-token-never-expose" not in log_text
+
+
 def test_github_failure_keeps_working_with_local_knowledge_and_no_token_required(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

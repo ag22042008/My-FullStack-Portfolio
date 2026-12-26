@@ -20,6 +20,24 @@ ALLOWED_GITHUB_REPOS: tuple[str, ...] = (
     "second-innings-match-win-predictor",
 )
 
+REPO_PROJECT_NAMES: dict[str, str] = {
+    "STUDENT-TOOL": "Study & Insight Suite",
+    "multi-agent-research-pipeline": "Inkling",
+    "financial-web-analyzer": "Financial Report Analyzer",
+    "My-final-year-project": "AI Technical Interview Prep",
+    "customer-website-churn-prediction-model": "Bank Churn Prediction",
+    "second-innings-match-win-predictor": "IPL Second Innings Win Predictor",
+}
+
+REPO_MATCH_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "STUDENT-TOOL": ("study", "insight", "minutemind", "coursemate", "socratic", "student-tool"),
+    "multi-agent-research-pipeline": ("inkling", "multi-agent", "research pipeline"),
+    "financial-web-analyzer": ("financial", "report analyzer"),
+    "My-final-year-project": ("technical interview", "interview prep", "final-year"),
+    "customer-website-churn-prediction-model": ("churn", "bank churn"),
+    "second-innings-match-win-predictor": ("ipl", "second innings", "second-innings", "win predictor"),
+}
+
 GITHUB_REFRESH_INTERVAL_SECONDS = 24 * 60 * 60  # 24 hours
 MAX_README_CHARS = 12_000
 

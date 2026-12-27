@@ -2,46 +2,67 @@
 
 Personal portfolio built with **Next.js (App Router, TypeScript, Tailwind CSS, Framer Motion)** in `frontend/` and **FastAPI (Python, ChromaDB, Groq, Gemini, Resend)** in `backend/`.
 
-## Start the Backend (Single Command)
+## Structure Diagram
 
-From the repository root (after creating `backend/.env` from [`backend/.env.example`](backend/.env.example) and installing [`backend/requirements.txt`](backend/requirements.txt)):
+```mermaid
+flowchart TB
+    subgraph PAGES["Portfolio Pages"]
+        Visitor(["Visitor"])
+        Home["Home page\n(page.tsx)"]
+        ProjectDetail["Project detail\n(page.tsx)"]
+        BlogArticle["Blog article\n(page.tsx)"]
+        BlogListing["Blog listing\n(page.tsx)"]
+    end
 
-```bash
-uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
-```
+    subgraph CONTENT["Portfolio Content"]
+        Skills["Skills section\n(SkillsSection.tsx)"]
+        SelectedWork["Selected work\n(SelectedWork.tsx)"]
+        About["About section\n(AboutSection.tsx)"]
+        LatestPosts["Latest posts\n(LatestPosts.tsx)"]
+        Hero["Hero section\n(Hero.tsx)"]
+        ChatWidget["Chat widget\n(ChatWidget.tsx)"]
+        ProjectContent["Project content\n(projects.ts)"]
+        BlogContent["Blog content\n(blog.ts)"]
+    end
 
-Or inside Docker (`backend/Dockerfile`):
+    subgraph AICHAT["AI Chat (Backend)"]
+        APIRoutes["API routes\n(main.py)"]
+        RAG["Retrieval pipeline\n(rag.py)"]
+        RateLimiter["Rate limiter\n(rate_limit.py)"]
+        Config["App configuration\n(config.py)"]
+        GitHubKnowledge["GitHub knowledge\n(github_knowledge.py)"]
+    end
 
-```bash
-docker build -t portfolio-backend ./backend
-docker run -p 8000:8000 --env-file backend/.env portfolio-backend
-```
+    subgraph CONTACT["Contact"]
+        EmailService["Email service\n(email_service.py)"]
+    end
 
-The backend exposes:
-- `GET /health`
-- `POST /api/contact` (validated contact form via Resend)
-- `POST /api/chat` ("Ask about Aditya" RAG chatbot grounded in `backend/knowledge/` and allowlisted GitHub READMEs)
+    Gemini["Gemini"]
+    GitHub["GitHub"]
+    Groq["Groq"]
+    Resend["Resend"]
 
-## Start the Frontend
+    Visitor -->|browses portfolio| Home
+    Home -->|presents skills| Skills
+    Home -->|highlights projects| SelectedWork
+    Home -->|presents background| About
+    Home -->|lists posts| LatestPosts
+    Home -->|introduces portfolio| Hero
+    Home -.->|opens chat| ChatWidget
 
-From the repository root (after creating `frontend/.env.local` from [`frontend/.env.example`](frontend/.env.example)):
+    ProjectDetail -->|loads project| ProjectContent
+    BlogArticle -->|loads article| BlogContent
+    BlogArticle -.->|loads related project data| ProjectContent
+    BlogListing -->|lists posts| BlogContent
 
-```bash
-npm --prefix frontend install
-npm --prefix frontend run build
-npm --prefix frontend run start
-```
+    ChatWidget -->|sends questions| APIRoutes
+    APIRoutes -->|retrieves context| RAG
+    APIRoutes -->|limits requests| RateLimiter
+    APIRoutes -->|generates answer| Gemini
+    APIRoutes -->|generates answer| Groq
+    APIRoutes -->|sends contact email| EmailService
 
-Open `http://localhost:3000`.
-
-## Tests & Checks
-
-```bash
-# Backend (26 pytest tests with Resend, Gemini, Groq, and GitHub mocked)
-PYTHONPATH=backend backend/.venv/Scripts/pytest.exe backend/tests -v
-
-# Frontend (link, asset, secret-scan, accessibility, and SEO checks + lint + types)
-npm --prefix frontend test
-npm --prefix frontend run lint
-npx --prefix frontend tsc --noEmit -p frontend/tsconfig.json
-```
+    RAG -->|fetches GitHub knowledge| GitHubKnowledge
+    RAG --> Config
+    GitHubKnowledge -->|fetches repositories| GitHub
+    EmailService -->|sends email| Resend

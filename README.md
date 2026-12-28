@@ -102,16 +102,22 @@ Copy [`backend/.env.example`](backend/.env.example) to `backend/.env` and [`fron
 
 From the repository root (after creating `backend/.env` and installing `backend/requirements.txt`):
 
-```bash
-uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
-```
+    subgraph CONTENT["Portfolio Content"]
+        Skills["Skills section\n(SkillsSection.tsx)"]
+        SelectedWork["Selected work\n(SelectedWork.tsx)"]
+        About["About section\n(AboutSection.tsx)"]
+        LatestPosts["Latest posts\n(LatestPosts.tsx)"]
+        Hero["Hero section\n(Hero.tsx)"]
+        ChatWidget["Chat widget\n(ChatWidget.tsx)"]
+        ProjectContent["Project content\n(projects.ts)"]
+        BlogContent["Blog content\n(blog.ts)"]
+    end
 
 Or with Docker (`backend/Dockerfile`):
 
-```bash
-docker build -t portfolio-backend ./backend
-docker run -p 8000:8000 --env-file backend/.env portfolio-backend
-```
+    subgraph CONTACT["Contact"]
+        EmailService["Email service\n(email_service.py)"]
+    end
 
 Verify health: `GET http://localhost:8000/health` → `{"status":"ok"}`.
 
@@ -119,11 +125,12 @@ Verify health: `GET http://localhost:8000/health` → `{"status":"ok"}`.
 
 From the repository root (after creating `frontend/.env.local`):
 
-```bash
-npm --prefix frontend install
-npm --prefix frontend run build
-npm --prefix frontend run start
-```
+    ChatWidget -->|sends questions| APIRoutes
+    APIRoutes -->|retrieves context| RAG
+    APIRoutes -->|limits requests| RateLimiter
+    APIRoutes -->|generates answer| Gemini
+    APIRoutes -->|generates answer| Groq
+    APIRoutes -->|sends contact email| EmailService
 
 For development hot-reload, run `npm --prefix frontend run dev`. Open `http://localhost:3000`.
 

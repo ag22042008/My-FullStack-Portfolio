@@ -9,6 +9,8 @@ Personal full-stack portfolio for **Aditya Gupta** (AI/ML Engineer building agen
 
 ## Architecture & Tech Stack
 
+![Portfolio Architecture Diagram](docs/architecture-diagram.jpg)
+
 | Layer | Technologies | Hosting |
 | :--- | :--- | :--- |
 | **Frontend (`frontend/`)** | Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion | Vercel |

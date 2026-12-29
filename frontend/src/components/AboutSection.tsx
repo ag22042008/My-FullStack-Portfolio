@@ -43,6 +43,53 @@ export function AboutSection() {
         transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
       };
 
+  const easeOut = [0.22, 1, 0.36, 1] as const;
+  const portraitViewport = { once: true, amount: 0.2 } as const;
+
+  const portraitFrameReveal = {
+    initial: prefersReducedMotion
+      ? { opacity: 1, y: 0, scale: 1, rotate: -1.25 }
+      : { opacity: 0, y: 42, scale: 0.93, rotate: 2.5 },
+    whileInView: { opacity: 1, y: 0, scale: 1, rotate: -1.25 },
+    viewport: portraitViewport,
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.85, delay: 0.08, ease: easeOut },
+  };
+
+  const portraitPhotoReveal = {
+    initial: prefersReducedMotion
+      ? { opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0%)" }
+      : { opacity: 0, scale: 1.08, clipPath: "inset(12% 0% 0% 0%)" },
+    whileInView: { opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0%)" },
+    viewport: portraitViewport,
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.95, delay: 0.16, ease: easeOut },
+  };
+
+  const tapeLeftReveal = {
+    initial: prefersReducedMotion
+      ? { opacity: 1, y: 0, scale: 1, rotate: -6 }
+      : { opacity: 0, y: -10, scale: 0.92, rotate: -6 },
+    whileInView: { opacity: 1, y: 0, scale: 1, rotate: -6 },
+    viewport: portraitViewport,
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.4, delay: 0.52, ease: easeOut },
+  };
+
+  const tapeRightReveal = {
+    initial: prefersReducedMotion
+      ? { opacity: 1, y: 0, scale: 1, rotate: 6 }
+      : { opacity: 0, y: -10, scale: 0.92, rotate: 6 },
+    whileInView: { opacity: 1, y: 0, scale: 1, rotate: 6 },
+    viewport: portraitViewport,
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.4, delay: 0.62, ease: easeOut },
+  };
+
   return (
     <section
       id="about"
@@ -67,37 +114,43 @@ export function AboutSection() {
 
         {/* Main grid: Taped notebook sketch on left, About + Experience + Education on right */}
         <div className="mt-10 grid grid-cols-1 gap-12 sm:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
-          {/* Taped notebook page with sketch-about.jpg (full frame, face fully visible) */}
+          {/* Taped portrait photo with scroll-triggered entrance reveal */}
           <div className="lg:col-span-5">
             <motion.div
               style={{ y: sketchParallaxY }}
-              {...revealProps}
               className="relative mx-auto w-full max-w-sm pt-2 sm:max-w-md lg:max-w-none"
             >
-              <figure className="relative -rotate-[1.25deg] border-2 border-ink bg-white p-3.5 shadow-[6px_6px_0px_0px_#120D0B] sm:p-4">
+              <motion.figure
+                {...portraitFrameReveal}
+                className="relative border-2 border-ink bg-white p-3.5 shadow-[6px_6px_0px_0px_#120D0B] sm:p-4"
+              >
                 {/* Top-left masking tape strip */}
-                <span
+                <motion.span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-3 left-6 z-10 h-6 w-24 -rotate-6 border border-ink/12 bg-[#EAD8C0]/90 shadow-2xs sm:left-8 sm:w-28"
+                  {...tapeLeftReveal}
+                  className="pointer-events-none absolute -top-3 left-6 z-10 h-6 w-24 border border-ink/12 bg-[#EAD8C0]/90 shadow-2xs sm:left-8 sm:w-28"
                 />
 
                 {/* Top-right masking tape strip */}
-                <span
+                <motion.span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-2.5 right-6 z-10 h-6 w-20 rotate-6 border border-ink/12 bg-[#EAD8C0]/90 shadow-2xs sm:right-8 sm:w-24"
+                  {...tapeRightReveal}
+                  className="pointer-events-none absolute -top-2.5 right-6 z-10 h-6 w-20 border border-ink/12 bg-[#EAD8C0]/90 shadow-2xs sm:right-8 sm:w-24"
                 />
 
                 <div className="overflow-hidden border border-ink/15 bg-white">
-                  <Image
-                    src="/sketch-about.jpg"
-                    alt="Ballpoint ink notebook portrait sketch of Aditya Gupta"
-                    width={617}
-                    height={843}
-                    sizes="(min-width: 1024px) 440px, (min-width: 640px) 420px, 360px"
-                    className="block h-auto w-full select-none"
-                  />
+                  <motion.div {...portraitPhotoReveal}>
+                    <Image
+                      src="/My Sketch.jpeg"
+                      alt="Portrait photo of Aditya Gupta"
+                      width={1086}
+                      height={1448}
+                      sizes="(min-width: 1024px) 440px, (min-width: 640px) 420px, 360px"
+                      className="block h-auto w-full select-none"
+                    />
+                  </motion.div>
                 </div>
-              </figure>
+              </motion.figure>
             </motion.div>
           </div>
 

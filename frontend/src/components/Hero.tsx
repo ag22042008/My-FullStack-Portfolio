@@ -26,6 +26,54 @@ export function Hero() {
     prefersReducedMotion ? [0, 0] : [0, 28]
   );
 
+  const portraitParallaxY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [0, 14]
+  );
+
+  const easeOut = [0.22, 1, 0.36, 1] as const;
+
+  const portraitFrameReveal = {
+    initial: prefersReducedMotion
+      ? (false as const)
+      : { opacity: 0, y: 42, scale: 0.93, rotate: 2.5 },
+    animate: { opacity: 1, y: 0, scale: 1, rotate: -1.5 },
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.85, delay: 0.08, ease: easeOut },
+  };
+
+  const portraitPhotoReveal = {
+    initial: prefersReducedMotion
+      ? (false as const)
+      : { opacity: 0, scale: 1.08, clipPath: "inset(12% 0% 0% 0%)" },
+    animate: { opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0%)" },
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.95, delay: 0.16, ease: easeOut },
+  };
+
+  const tapeLeftReveal = {
+    initial: prefersReducedMotion
+      ? (false as const)
+      : { opacity: 0, y: -10, scale: 0.92, rotate: -6 },
+    animate: { opacity: 1, y: 0, scale: 1, rotate: -6 },
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.4, delay: 0.52, ease: easeOut },
+  };
+
+  const tapeRightReveal = {
+    initial: prefersReducedMotion
+      ? (false as const)
+      : { opacity: 0, y: -10, scale: 0.92, rotate: 6 },
+    animate: { opacity: 1, y: 0, scale: 1, rotate: 6 },
+    transition: prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.4, delay: 0.62, ease: easeOut },
+  };
+
   const fadeUp = (delay: number) =>
     prefersReducedMotion
       ? {}
@@ -62,34 +110,41 @@ export function Hero() {
         </span>
       </motion.div>
 
-      {/* DESKTOP CENTER SKETCH — SLIGHTLY TILTED TAPED NOTEBOOK PAGE, ANCHORED NEAR BOTTOM, NOT STRETCHED OR CROPPED (z-20) */}
+      {/* DESKTOP CENTER PORTRAIT — TAPED FRAME WITH SMOOTH ENTRANCE REVEAL, ANCHORED NEAR BOTTOM (z-20) */}
       <motion.div
-        {...fadeUp(0.06)}
+        style={{ y: portraitParallaxY }}
         className="pointer-events-none absolute inset-x-0 bottom-2 z-20 hidden h-[82%] justify-center select-none lg:flex xl:bottom-3"
       >
-        <figure className="relative h-full -rotate-[1.5deg] border-2 border-ink bg-white p-2.5 shadow-[8px_8px_0px_0px_#120D0B] xl:p-3">
+        <motion.figure
+          {...portraitFrameReveal}
+          className="relative h-full border-2 border-ink bg-white p-2.5 shadow-[8px_8px_0px_0px_#120D0B] xl:p-3"
+        >
           {/* Top-left masking tape */}
-          <span
+          <motion.span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-3 left-6 z-10 h-5 w-20 -rotate-6 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
+            {...tapeLeftReveal}
+            className="pointer-events-none absolute -top-3 left-6 z-10 h-5 w-20 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
           />
           {/* Top-right masking tape */}
-          <span
+          <motion.span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-2.5 right-6 z-10 h-5 w-16 rotate-6 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
+            {...tapeRightReveal}
+            className="pointer-events-none absolute -top-2.5 right-6 z-10 h-5 w-16 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
           />
           <div className="h-full overflow-hidden border border-ink/15 bg-white">
-            <Image
-              src="/sketch-about.jpg"
-              alt="Ballpoint ink notebook sketch portrait of Aditya Gupta"
-              width={617}
-              height={843}
-              priority
-              sizes="(min-width: 1280px) 460px, 380px"
-              className="block h-full w-auto max-w-none select-none"
-            />
+            <motion.div {...portraitPhotoReveal} className="h-full">
+              <Image
+                src="/My Sketch.jpeg"
+                alt="Portrait photo of Aditya Gupta"
+                width={1086}
+                height={1448}
+                priority
+                sizes="(min-width: 1280px) 460px, 380px"
+                className="block h-full w-auto max-w-none select-none"
+              />
+            </motion.div>
           </div>
-        </figure>
+        </motion.figure>
       </motion.div>
 
       {/* FOREGROUND CONTENT (z-30) */}
@@ -106,30 +161,37 @@ export function Hero() {
               Gupta
             </motion.span>
 
-            {/* Unstretched, uncropped taped notebook page */}
-            <motion.div {...fadeUp(0.06)} className="relative z-20">
-              <figure className="relative w-60 -rotate-[1.5deg] border-2 border-ink bg-white p-2 shadow-[6px_6px_0px_0px_#120D0B] sm:w-72 sm:p-2.5">
-                <span
+            {/* Unstretched, uncropped taped portrait photo with smooth entrance reveal */}
+            <div className="relative z-20">
+              <motion.figure
+                {...portraitFrameReveal}
+                className="relative w-60 border-2 border-ink bg-white p-2 shadow-[6px_6px_0px_0px_#120D0B] sm:w-72 sm:p-2.5"
+              >
+                <motion.span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-2.5 left-4 z-10 h-4 w-16 -rotate-6 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
+                  {...tapeLeftReveal}
+                  className="pointer-events-none absolute -top-2.5 left-4 z-10 h-4 w-16 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
                 />
-                <span
+                <motion.span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-2 right-4 z-10 h-4 w-14 rotate-6 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
+                  {...tapeRightReveal}
+                  className="pointer-events-none absolute -top-2 right-4 z-10 h-4 w-14 border border-ink/15 bg-[#EAD8C0]/90 shadow-2xs"
                 />
                 <div className="overflow-hidden border border-ink/15 bg-white">
-                  <Image
-                    src="/sketch-about.jpg"
-                    alt="Ballpoint ink notebook sketch portrait of Aditya Gupta"
-                    width={617}
-                    height={843}
-                    priority
-                    sizes="(max-width: 640px) 240px, 288px"
-                    className="block h-auto w-full select-none"
-                  />
+                  <motion.div {...portraitPhotoReveal}>
+                    <Image
+                      src="/My Sketch.jpeg"
+                      alt="Portrait photo of Aditya Gupta"
+                      width={1086}
+                      height={1448}
+                      priority
+                      sizes="(max-width: 640px) 240px, 288px"
+                      className="block h-auto w-full select-none"
+                    />
+                  </motion.div>
                 </div>
-              </figure>
-            </motion.div>
+              </motion.figure>
+            </div>
           </div>
 
           {/* Solid cream ADITYA at bottom-left in front, overlapping only bottom corner of paper (well below face) */}
